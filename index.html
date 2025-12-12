@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRANGERS CHAT | Stranger Things Style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        /* Stage 1: Netflix intro sound - REMOVED */
+        /* Stage 1: WELCOME intro - ADDED */
+        .welcome-intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            animation: welcomeFade 3s 1s forwards;
+        }
+        
+        .welcome-text {
+            color: #B22222;
+            font-size: 8vw;
+            font-weight: 900;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: welcomeGlow 2.5s 0.5s forwards;
+            text-shadow: 0 0 10px rgba(178, 34, 34, 0.3);
+        }
+        
+        @keyframes welcomeGlow {
+            0% { 
+                opacity: 0;
+                transform: scale(0.8);
+                text-shadow: 0 0 5px rgba(178, 34, 34, 0.1);
+            }
+            50% { 
+                opacity: 0.8;
+                transform: scale(1.1);
+                text-shadow: 0 0 30px rgba(178, 34, 34, 0.9),
+                             0 0 40px rgba(178, 34, 34, 0.5);
+            }
+            100% { 
+                opacity: 1;
+                transform: scale(1);
+                text-shadow: 0 0 15px rgba(178, 34, 34, 0.6),
+                             0 0 25px rgba(178, 34, 34, 0.3);
+            }
+        }
+        
+        @keyframes welcomeFade {
+            0% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; display: none; }
+        }
+        
+        /* Stage 2: Stranger Things intro */
+        .stranger-intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            animation: introFadeIn 2s 4s forwards;
+        }
+        
+        @keyframes introFadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        
+        /* Grid lines background */
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 0, 0, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.08) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0;
+            transform: perspective(500px) rotateX(60deg) scale(1.5);
+            animation: gridAppear 3s 5s forwards;
+            z-index: 1;
+        }
+        
+        @keyframes gridAppear {
+            0% { 
+                opacity: 0;
+                transform: perspective(500px) rotateX(60deg) scale(1.5);
+            }
+            100% { 
+                opacity: 0.15;
+                transform: perspective(500px) rotateX(60deg) scale(1);
+            }
+        }
+        
+        /* Main title container */
+        .title-container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            opacity: 0;
+            animation: titleContainerAppear 2s 7s forwards;
+        }
+        
+        @keyframes titleContainerAppear {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Individual letters with Stranger Things style */
+        .letter-container {
+            display: inline-block;
+            margin: 0 8px;
+            perspective: 1000px;
+        }
+        
+        .letter {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 9vw;
+            color: #8B0000;
+            text-transform: uppercase;
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100px) rotateX(90deg);
+            text-shadow: 0 0 3px rgba(139, 0, 0, 0.3);
+            animation-fill-mode: forwards;
+        }
+        
+        /* STRANGERS (9 letters) */
+        .letter:nth-child(1) { animation: letterDrop 1s 8s forwards; } /* S */
+        .letter:nth-child(2) { animation: letterDrop 1s 8.2s forwards; } /* T */
+        .letter:nth-child(3) { animation: letterDrop 1s 8.4s forwards; } /* R */
+        .letter:nth-child(4) { animation: letterDrop 1s 8.6s forwards; } /* A */
+        .letter:nth-child(5) { animation: letterDrop 1s 8.8s forwards; } /* N */
+        .letter:nth-child(6) { animation: letterDrop 1s 9.0s forwards; } /* G */
+        .letter:nth-child(7) { animation: letterDrop 1s 9.2s forwards; } /* E */
+        .letter:nth-child(8) { animation: letterDrop 1s 9.4s forwards; } /* R */
+        .letter:nth-child(9) { animation: letterDrop 1s 9.6s forwards; } /* S */
+        
+        /* Space between words */
+        .space {
+            width: 4vw;
+            display: inline-block;
+        }
+        
+        /* CHAT */
+        .letter:nth-child(10) { animation: letterDrop 1s 10.5s forwards; } /* C */
+        .letter:nth-child(11) { animation: letterDrop 1s 10.7s forwards; } /* H */
+        .letter:nth-child(12) { animation: letterDrop 1s 10.9s forwards; } /* A */
+        .letter:nth-child(13) { animation: letterDrop 1s 11.1s forwards; } /* T */
+        
+        @keyframes letterDrop {
+            0% {
+                opacity: 0;
+                transform: translateY(100px) rotateX(90deg);
+                text-shadow: 0 0 20px rgba(139, 0, 0, 0.1);
+            }
+            70% {
+                opacity: 1;
+                transform: translateY(-10px) rotateX(0deg);
+                text-shadow: 0 0 10px rgba(139, 0, 0, 0.5),
+                             0 0 20px rgba(139, 0, 0, 0.2);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg);
+                text-shadow: 0 0 5px rgba(139, 0, 0, 0.7),
+                             0 0 10px rgba(139, 0, 0, 0.3);
+            }
+        }
+        
+        /* After all letters appear - long display */
+        .letter {
+            animation: letterStay 15s 12s forwards;
+        }
+        
+        @keyframes letterStay {
+            0%, 90% {
+                opacity: 1;
+                color: #8B0000;
+                text-shadow: 0 0 5px rgba(139, 0, 0, 0.7),
+                             0 0 10px rgba(139, 0, 0, 0.3);
+            }
+            92%, 94%, 96%, 98% {
+                opacity: 0.9;
+                color: #B22222;
+                text-shadow: 0 0 8px rgba(178, 34, 34, 0.8),
+                             0 0 15px rgba(178, 34, 34, 0.4);
+            }
+            91%, 93%, 95%, 97%, 99% {
+                opacity: 1;
+                color: #8B0000;
+                text-shadow: 0 0 5px rgba(139, 0, 0, 0.7),
+                             0 0 10px rgba(139, 0, 0, 0.3);
+            }
+            100% {
+                opacity: 1;
+                color: #8B0000;
+                text-shadow: 0 0 5px rgba(139, 0, 0, 0.7),
+                             0 0 10px rgba(139, 0, 0, 0.3);
+            }
+        }
+        
+        /* Expanding circle effect */
+        .circle-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(139, 0, 0, 0.3);
+            z-index: 1;
+            animation: circleExpand 4s 6.5s forwards;
+        }
+        
+        @keyframes circleExpand {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            80% {
+                width: 100vmax;
+                height: 100vmax;
+                opacity: 0.1;
+            }
+            100% {
+                width: 100vmax;
+                height: 100vmax;
+                opacity: 0;
+            }
+        }
+        
+        /* Username Input Section */
+        .username-section {
+            position: relative;
+            z-index: 3;
+            opacity: 0;
+            animation: usernameAppear 2s 13s forwards;
+            text-align: center;
+            margin-top: 60px;
+            width: 100%;
+            max-width: 500px;
+            padding: 0 20px;
+        }
+        
+        @keyframes usernameAppear {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.5vw;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: block;
+            font-family: 'Montserrat', sans-serif;
+            text-shadow: 0 0 10px rgba(139, 0, 0, 0.7);
+            animation: labelPulse 3s infinite;
+        }
+        
+        @keyframes labelPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .username-input {
+            width: 100%;
+            padding: 25px 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid rgba(139, 0, 0, 0.6);
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1.5rem;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 2px;
+            outline: none;
+            transition: all 0.4s ease;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.3);
+        }
+        
+        .username-input:focus {
+            border-color: #B22222;
+            box-shadow: 0 0 30px rgba(178, 34, 34, 0.5),
+                       inset 0 0 15px rgba(178, 34, 34, 0.2);
+            background: rgba(0, 0, 0, 0.9);
+            transform: scale(1.02);
+        }
+        
+        .username-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 1px;
+        }
+        
+        .enter-btn {
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, #8B0000, #B22222);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            box-shadow: 0 10px 25px rgba(139, 0, 0, 0.4);
+        }
+        
+        .enter-btn:hover {
+            background: linear-gradient(135deg, #B22222, #8B0000);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(139, 0, 0, 0.6);
+            letter-spacing: 4px;
+        }
+        
+        .enter-btn:active {
+            transform: translateY(0);
+        }
+        
+        .enter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s;
+        }
+        
+        .enter-btn:hover::before {
+            left: 100%;
+        }
+        
+        .enter-btn i {
+            font-size: 1.5rem;
+            animation: arrowFloat 2s infinite ease-in-out;
+        }
+        
+        @keyframes arrowFloat {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+        
+        .warning-text {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1rem;
+            margin-top: 20px;
+            font-family: 'Arial', sans-serif;
+            font-style: italic;
+            text-shadow: 0 0 5px rgba(139, 0, 0, 0.3);
+            line-height: 1.5;
+        }
+        
+        /* Very subtle flicker effect */
+        .flicker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(139, 0, 0, 0.03);
+            z-index: 3;
+            opacity: 0;
+            pointer-events: none;
+            animation: flicker 30s 8s infinite;
+        }
+        
+        @keyframes flicker {
+            0%, 2%, 4%, 6%, 8%, 10%, 12%, 14%, 16%, 18%, 20%, 
+            22%, 24%, 26%, 28%, 30%, 32%, 34%, 36%, 38%, 40%,
+            42%, 44%, 46%, 48%, 50%, 52%, 54%, 56%, 58%, 60%,
+            62%, 64%, 66%, 68%, 70%, 72%, 74%, 76%, 78%, 80%,
+            82%, 84%, 86%, 88%, 90%, 92%, 94%, 96%, 98%, 100% {
+                opacity: 0;
+            }
+            1%, 3%, 5%, 7%, 9%, 11%, 13%, 15%, 17%, 19%,
+            21%, 23%, 25%, 27%, 29%, 31%, 33%, 35%, 37%, 39%,
+            41%, 43%, 45%, 47%, 49%, 51%, 53%, 55%, 57%, 59%,
+            61%, 63%, 65%, 67%, 69%, 71%, 73%, 75%, 77%, 79%,
+            81%, 83%, 85%, 87%, 89%, 91%, 93%, 95%, 97%, 99% {
+                opacity: 0.05;
+            }
+        }
+        
+        /* Loading indicator */
+        .loading {
+            display: none;
+            color: #8B0000;
+            font-size: 1.3rem;
+            margin-top: 25px;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .loading i {
+            animation: spin 1.5s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .letter {
+                font-size: 11vw;
+                margin: 0 6px;
+            }
+            
+            .space {
+                width: 6vw;
+            }
+            
+            .welcome-text {
+                font-size: 10vw;
+                letter-spacing: 6px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .letter {
+                font-size: 14vw;
+                margin: 0 4px;
+            }
+            
+            .space {
+                width: 8vw;
+            }
+            
+            .welcome-text {
+                font-size: 12vw;
+                letter-spacing: 4px;
+            }
+            
+            .input-label {
+                font-size: 3.5vw;
+                letter-spacing: 3px;
+            }
+            
+            .username-input {
+                font-size: 1.2rem;
+                padding: 20px 25px;
+            }
+            
+            .enter-btn {
+                font-size: 1.2rem;
+                padding: 20px;
+            }
+            
+            .title-container {
+                margin-bottom: 40px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .letter {
+                font-size: 16vw;
+                margin: 0 2px;
+            }
+            
+            .space {
+                width: 10vw;
+            }
+            
+            .welcome-text {
+                font-size: 14vw;
+                letter-spacing: 3px;
+            }
+            
+            .input-label {
+                font-size: 4.5vw;
+            }
+            
+            .username-section {
+                margin-top: 40px;
+                padding: 0 15px;
+            }
+        }
+        
+        /* Hidden cursor */
+        body {
+            cursor: none;
+        }
+        
+        /* Restart message */
+        .restart-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 11px;
+            font-family: Arial, sans-serif;
+            z-index: 100;
+            opacity: 0;
+            animation: showMessage 2s 28s forwards;
+        }
+        
+        @keyframes showMessage {
+            0% { opacity: 0; }
+            100% { opacity: 0.3; }
+        }
+        
+        /* Pulse effect for input */
+        @keyframes inputPulse {
+            0% { box-shadow: 0 0 20px rgba(139, 0, 0, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(178, 34, 34, 0.5); }
+            100% { box-shadow: 0 0 20px rgba(139, 0, 0, 0.3); }
+        }
+        
+        .username-input {
+            animation: inputPulse 3s infinite 14s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stage 1: WELCOME intro (Netflix ki jagah) -->
+    <div class="welcome-intro">
+        <div class="welcome-text">WELCOME</div>
+    </div>
+    
+    <!-- Stage 2: Stranger Things intro -->
+    <div class="stranger-intro">
+        <div class="grid-bg"></div>
+        <div class="circle-effect"></div>
+        <div class="flicker-overlay"></div>
+        
+        <div class="title-container">
+            <div class="word">
+                <div class="letter-container"><span class="letter">S</span></div>
+                <div class="letter-container"><span class="letter">T</span></div>
+                <div class="letter-container"><span class="letter">R</span></div>
+                <div class="letter-container"><span class="letter">A</span></div>
+                <div class="letter-container"><span class="letter">N</span></div>
+                <div class="letter-container"><span class="letter">G</span></div>
+                <div class="letter-container"><span class="letter">E</span></div>
+                <div class="letter-container"><span class="letter">R</span></div>
+                <div class="letter-container"><span class="letter">S</span></div>
+            </div>
+            
+            <div class="space"></div>
+            
+            <div class="word">
+                <div class="letter-container"><span class="letter">C</span></div>
+                <div class="letter-container"><span class="letter">H</span></div>
+                <div class="letter-container"><span class="letter">A</span></div>
+                <div class="letter-container"><span class="letter">T</span></div>
+            </div>
+        </div>
+        
+        <!-- Username Input Section -->
+        <div class="username-section">
+            <div class="input-container">
+                <label class="input-label">ENTER YOUR USERNAME</label>
+                <input type="text" 
+                       class="username-input" 
+                       id="usernameInput" 
+                       placeholder="TYPE YOUR NAME HERE" 
+                       maxlength="20"
+                       autocomplete="off">
+            </div>
+            
+            <button class="enter-btn" id="enterButton" onclick="enterChat()">
+                ENTER THE VOID
+                <i class="fas fa-arrow-right"></i>
+            </button>
+            
+            <div class="loading" id="loadingIndicator">
+                <i class="fas fa-spinner"></i>
+                CONNECTING TO STRANGERS CHAT...
+            </div>
+            
+            <p class="warning-text">
+                ⚠️ WARNING: All chats are anonymous, public, and permanent.<br>
+                Enter at your own risk.
+            </p>
+        </div>
+    </div>
+    
+    <div class="restart-message">Click to restart intro</div>
+
+    <script>
+        // Add interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const usernameInput = document.getElementById('usernameInput');
+            const enterButton = document.getElementById('enterButton');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const letters = document.querySelectorAll('.letter');
+            
+            // Auto-focus input when it appears
+            setTimeout(() => {
+                usernameInput.focus();
+                console.log('✅ Input focused at 13s mark');
+            }, 13000); // After username section appears
+            
+            // Add grid movement effect
+            const gridBg = document.querySelector('.grid-bg');
+            let gridX = 0;
+            let gridY = 0;
+            
+            const moveGrid = () => {
+                gridX += 0.04;
+                gridY += 0.02;
+                if(gridBg) gridBg.style.backgroundPosition = `${gridX}px ${gridY}px`;
+                requestAnimationFrame(moveGrid);
+            };
+            
+            // Start grid movement after it appears
+            setTimeout(() => {
+                moveGrid();
+                console.log('✅ Grid animation started at 5s');
+            }, 5000);
+            
+            // Allow Enter key to submit
+            usernameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    enterChat();
+                }
+            });
+            
+            // Add letter flicker effect during display
+            setInterval(() => {
+                if (Math.random() > 0.88) {
+                    const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+                    const originalColor = randomLetter.style.color;
+                    const originalShadow = randomLetter.style.textShadow;
+                    
+                    // Bright red flicker
+                    randomLetter.style.color = '#FF0000';
+                    randomLetter.style.textShadow = '0 0 20px rgba(255, 0, 0, 0.9), 0 0 30px rgba(255, 0, 0, 0.6)';
+                    
+                    // Return to original
+                    setTimeout(() => {
+                        randomLetter.style.color = originalColor || '#8B0000';
+                        randomLetter.style.textShadow = originalShadow || '0 0 5px rgba(139, 0, 0, 0.7), 0 0 10px rgba(139, 0, 0, 0.3)';
+                    }, 120);
+                }
+            }, 1500);
+            
+            // Add input validation
+            usernameInput.addEventListener('input', function() {
+                if (this.value.trim().length > 0) {
+                    enterButton.disabled = false;
+                    enterButton.style.opacity = '1';
+                } else {
+                    enterButton.disabled = true;
+                    enterButton.style.opacity = '0.7';
+                }
+            });
+            
+            // Click anywhere to restart intro
+            document.addEventListener('click', function(e) {
+                if (e.target.id !== 'usernameInput' && e.target.id !== 'enterButton') {
+                    location.reload();
+                }
+            });
+            
+            // Spacebar to restart intro
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space') {
+                    location.reload();
+                }
+            });
+            
+            // Console log animation timeline
+            console.log('🎬 STRANGERS CHAT - Animation Timeline:');
+            console.log('0-4s: WELCOME intro (Netflix style)');
+            console.log('4-7s: Grid appears');
+            console.log('7-12s: "STRANGERS CHAT" letters appear one by one');
+            console.log('13s+: Username input appears with pulse effect');
+            console.log('After 13s: Ready for username input');
+            console.log('Total intro time: ~13 seconds before input ready');
+        });
+        
+        // Enter Chat Function - FIXED
+        function enterChat() {
+            const usernameInput = document.getElementById('usernameInput');
+            const username = usernameInput.value.trim();
+            
+            // Validate username
+            if (!username) {
+                // Shake effect for empty input
+                usernameInput.style.borderColor = '#FF0000';
+                usernameInput.style.animation = 'none';
+                
+                setTimeout(() => {
+                    usernameInput.style.borderColor = 'rgba(139, 0, 0, 0.6)';
+                    usernameInput.style.animation = 'inputPulse 3s infinite';
+                }, 800);
+                
+                return;
+            }
+            
+            if (username.length < 2) {
+                alert('Username must be at least 2 characters!');
+                return;
+            }
+            
+            if (username.length > 20) {
+                alert('Username too long! Maximum 20 characters.');
+                return;
+            }
+            
+            console.log('✅ Username entered:', username);
+            
+            // Show loading animation
+            const enterButton = document.getElementById('enterButton');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            
+            enterButton.style.display = 'none';
+            loadingIndicator.style.display = 'flex';
+            
+            // ✅ IMPORTANT: Save username to localStorage
+            localStorage.setItem('strangersChatUsername', username);
+            console.log('✅ Username saved to localStorage:', localStorage.getItem('strangersChatUsername'));
+            
+            // Add transition effects
+            setTimeout(() => {
+                // Fade out entire page
+                document.body.style.transition = 'all 1.5s ease';
+                document.body.style.opacity = '0.3';
+                document.body.style.filter = 'blur(10px)';
+                
+                // Redirect to chat page after fade out
+                setTimeout(() => {
+                    console.log('🔄 Redirecting to chat.html');
+                    window.location.href = 'chat.html';
+                }, 1200);
+            }, 1500);
+        }
+        
+        // Add keyboard shortcut (Ctrl+Enter to submit)
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                enterChat();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRANGERS CHAT | Live</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ✅ Socket.io MUST be loaded -->
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #000;
+            color: white;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #111;
+            border: 1px solid #8B0000;
+        }
+        
+        /* Header */
+        .header {
+            background: #222;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #8B0000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i { color: #B22222; font-size: 24px; }
+        .logo h1 { color: #B22222; font-size: 24px; }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .online { color: #2ecc71; }
+        
+        /* Main */
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #1a1a1a;
+            border-right: 1px solid #333;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            color: #B22222;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .user {
+            padding: 10px;
+            background: #222;
+            border-radius: 5px;
+            border-left: 3px solid #B22222;
+        }
+        
+        /* Chat */
+        .chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0a0a0a;
+        }
+        
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 10px;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .own {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #8B0000, #B22222);
+            color: white;
+        }
+        
+        .other {
+            align-self: flex-start;
+            background: #222;
+            color: #ddd;
+        }
+        
+        .sender {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #B22222;
+        }
+        
+        .own .sender { color: #FFB6C1; }
+        
+        /* Input */
+        .input-area {
+            padding: 20px;
+            background: #222;
+            border-top: 1px solid #333;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px;
+            background: #333;
+            border: 1px solid #8B0000;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #B22222;
+            box-shadow: 0 0 10px rgba(178, 34, 34, 0.5);
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #8B0000, #B22222);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(178, 34, 34, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Status */
+        .status {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+        
+        .connected {
+            color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        
+        .disconnected {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-comments"></i>
+                <h1>STRANGERS CHAT</h1>
+            </div>
+            <div class="user-info">
+                <div id="currentUser">You: <span id="username">Loading...</span></div>
+                <div class="online">Online: <span id="onlineCount">0</span></div>
+                <button onclick="leaveChat()">Leave</button>
+            </div>
+        </div>
+        
+        <!-- Main -->
+        <div class="main">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3><i class="fas fa-users"></i> Online Users</h3>
+                <div class="user-list" id="userList">
+                    <!-- Users will appear here -->
+                </div>
+            </div>
+            
+            <!-- Chat -->
+            <div class="chat">
+                <!-- Messages -->
+                <div class="messages" id="messages">
+                    <div class="status" id="status">
+                        <div id="connectionStatus" class="disconnected">
+                            <i class="fas fa-spinner fa-spin"></i> Connecting to server...
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Input -->
+                <div class="input-area">
+                    <div class="input-group">
+                        <input type="text" 
+                               id="messageInput" 
+                               placeholder="Type your message..."
+                               autocomplete="off"
+                               disabled>
+                        <button id="sendButton" onclick="sendMessage()" disabled>
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ✅ SIMPLE WORKING CHAT CODE
+        console.log('🚀 STRANGERS CHAT loading...');
+        
+        // Get username
+        let username = localStorage.getItem('strangersChatUsername');
+        if (!username) {
+            alert('Please enter username first!');
+            window.location.href = '/';
+        }
+        
+        document.getElementById('username').textContent = username;
+        
+        // Socket.io connection
+        let socket = null;
+        
+        // Initialize chat
+        function initChat() {
+            console.log('🔗 Connecting to server...');
+            
+            // Connect to server
+            socket = io();
+            
+            // Connection events
+            socket.on('connect', () => {
+                console.log('✅ Connected to server!');
+                document.getElementById('connectionStatus').className = 'connected';
+                document.getElementById('connectionStatus').innerHTML = 
+                    '<i class="fas fa-check-circle"></i> Connected to STRANGERS CHAT';
+                
+                // Enable input
+                document.getElementById('messageInput').disabled = false;
+                document.getElementById('sendButton').disabled = false;
+                document.getElementById('messageInput').focus();
+                document.getElementById('messageInput').placeholder = 'Type message and press Enter...';
+                
+                // Join chat
+                socket.emit('join', username);
+            });
+            
+            socket.on('welcome', (data) => {
+                console.log('👋 Welcome received');
+                
+                // Update users
+                updateUserList(data.users);
+                
+                // Show old messages
+                if (data.messages && data.messages.length > 0) {
+                    data.messages.forEach(msg => {
+                        addMessage(msg);
+                    });
+                    scrollToBottom();
+                }
+                
+                // Add welcome message
+                addSystemMessage(`Welcome ${username}! Start chatting...`);
+            });
+            
+            socket.on('newMessage', (message) => {
+                console.log('📨 New message:', message);
+                addMessage(message);
+                scrollToBottom();
+            });
+            
+            socket.on('userJoined', (data) => {
+                console.log('👤 User joined:', data.username);
+                addSystemMessage(`${data.username} joined the chat`);
+                updateOnlineCount(data.usersCount);
+            });
+            
+            socket.on('userLeft', (data) => {
+                console.log('👋 User left:', data.username);
+                addSystemMessage(`${data.username} left the chat`);
+                updateOnlineCount(data.usersCount);
+            });
+            
+            socket.on('updateUsers', (users) => {
+                updateUserList(users);
+            });
+            
+            socket.on('connect_error', (error) => {
+                console.error('❌ Connection error:', error);
+                document.getElementById('connectionStatus').className = 'disconnected';
+                document.getElementById('connectionStatus').innerHTML = 
+                    '<i class="fas fa-exclamation-circle"></i> Connection failed. Refresh page.';
+            });
+            
+            // Setup input events
+            setupInputEvents();
+        }
+        
+        // Setup input events
+        function setupInputEvents() {
+            const input = document.getElementById('messageInput');
+            const button = document.getElementById('sendButton');
+            
+            // Enter to send
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Button click
+            button.addEventListener('click', sendMessage);
+        }
+        
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !socket || !socket.connected) {
+                console.log('Cannot send message');
+                return;
+            }
+            
+            console.log('Sending message:', text);
+            
+            // Send to server
+            socket.emit('sendMessage', { text: text });
+            
+            // Clear input
+            input.value = '';
+            input.focus();
+        }
+        
+        // Add message to chat
+        function addMessage(message) {
+            const messagesDiv = document.getElementById('messages');
+            const msgDiv = document.createElement('div');
+            
+            msgDiv.className = `message ${message.username === username ? 'own' : 'other'}`;
+            
+            msgDiv.innerHTML = `
+                <div class="sender">${message.username}</div>
+                <div>${message.text}</div>
+                <div style="text-align: right; font-size: 12px; margin-top: 5px; opacity: 0.7;">
+                    ${message.time}
+                </div>
+            `;
+            
+            messagesDiv.appendChild(msgDiv);
+        }
+        
+        // Add system message
+        function addSystemMessage(text) {
+            const messagesDiv = document.getElementById('messages');
+            const sysDiv = document.createElement('div');
+            
+            sysDiv.className = 'status';
+            sysDiv.style.color = '#B22222';
+            sysDiv.style.fontStyle = 'italic';
+            sysDiv.textContent = `⚡ ${text}`;
+            
+            messagesDiv.appendChild(sysDiv);
+            scrollToBottom();
+        }
+        
+        // Update user list
+        function updateUserList(users) {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            
+            users.forEach(user => {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user';
+                userDiv.textContent = user.username + (user.username === username ? ' (You)' : '');
+                userList.appendChild(userDiv);
+            });
+            
+            updateOnlineCount(users.length);
+        }
+        
+        // Update online count
+        function updateOnlineCount(count) {
+            document.getElementById('onlineCount').textContent = count;
+        }
+        
+        // Scroll to bottom
+        function scrollToBottom() {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        // Leave chat
+        function leaveChat() {
+            if (socket) {
+                socket.disconnect();
+            }
+            localStorage.removeItem('strangersChatUsername');
+            window.location.href = '/';
+        }
+        
+        // Start when page loads
+        window.addEventListener('load', () => {
+            initChat();
+        });
+    </script>
+</body>
+</html>
